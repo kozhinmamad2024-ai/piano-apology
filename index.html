@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIANO_APOLOGY.EXE</title>
+  <style>
+    body { margin:0; font-family: sans-serif; background:#e9e6e1; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .window { width:360px; max-width:95vw; background:#f4f2ee; border:2px solid #222; box-shadow:6px 6px 0 #222; }
+    .titlebar { background:#dcd7cf; padding:8px 12px; border-bottom:2px solid #222; font-weight:bold; display:flex; justify-content:space-between; }
+    .board { position:relative; height:460px; overflow:hidden; background:#ece9e4; }
+    .tile { position:absolute; width:46%; height:82px; background:#1f2229; color:#fff; border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; font-size:15px; }
+    .tile.done { opacity:0.25; pointer-events:none; }
+    .letter { display:none; padding:20px; text-align:center; line-height:1.8; }
+    .letter.show { display:block; }
+    button { margin-top:14px; padding:10px 16px; border:2px solid #222; background:#222; color:#fff; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar"><span>PIANO_APOLOGY.EXE</span><span>— □ ×</span></div>
+    <div class="board" id="board"></div>
+    <div class="letter" id="letter">
+      <h3>PEACE_LETTER.TXT</h3>
+      <p>تکایە لێم ببوورە... لێت خۆشبووم و ئاشت بووینەوە؟</p>
+      <button onclick="location.reload()">دووبارەکردنەوە</button>
+    </div>
+  </div>
+  <script>
+    const words = ["دەستپێبکە", "گیانەکەم", "ڕۆحەکەم", "هەناسەم", "خۆشم دەوێیت", "بمبوورە"];
+    const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    const board = document.getElementById("board");
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let clicked = 0;
+
+    function playNote(freq) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.value = 0.15;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    words.forEach((w, i) => {
+      const el = document.createElement("div");
+      el.className = "tile";
+      el.textContent = w;
+      el.style.left = (i % 2 === 0 ? "3%" : "51%");
+      el.style.bottom = (i * 74 + 10) + "px";
+      el.onclick = () => {
+        if (el.classList.contains("done")) return;
+        el.classList.add("done");
+        playNote(notes[i % notes.length]);
+        clicked++;
+        if (clicked === words.length) {
+          board.style.display = "none";
+          document.querySelector(".titlebar span").textContent = "PEACE_LETTER.TXT";
+          document.getElementById("letter").classList.add("show");
+        }
+      };
+      board.appendChild(el);
+    });
+  </script>
+</body>
+</html>
