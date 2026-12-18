@@ -2,265 +2,108 @@
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>پیانۆی داوای لێبوردن</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
-      background: linear-gradient(160deg, #0f172a, #1e1b4b, #312e81);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
+      margin: 0; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a; color: #f8fafc;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .card {
-      width: 100%;
-      max-width: 760px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      padding: 20px 14px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      width: 100%; max-width: 720px; background: #1e293b;
+      border-radius: 18px; padding: 18px 12px; text-align: center;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      color: #fde68a;
-    }
-    #message {
-      min-height: 56px;
-      margin: 8px auto 16px;
-      font-size: 1.05rem;
-      line-height: 1.7;
-      color: #e2e8f0;
-      max-width: 580px;
-      transition: opacity 0.35s ease;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
+    h1 { margin: 0 0 8px; color: #fde68a; font-size: 1.4rem; }
+    #msg { min-height: 44px; margin: 8px 0 14px; color: #e2e8f0; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
     button {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #0f172a;
-      background: #fde68a;
-      transition: transform 0.12s ease, opacity 0.2s ease;
+      border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      cursor: pointer; background: #fde68a; color: #0f172a;
     }
-    button.secondary {
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+    button.sec { background: #334155; color: #fff; }
+    .wrap { overflow-x: auto; direction: ltr; padding-bottom: 8px; }
+    .keys { display: inline-flex; gap: 4px; }
+    .key {
+      width: 50px; height: 165px; border-radius: 0 0 10px 10px;
+      background: #fff; color: #0f172a; font-size: 0.75rem;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
     }
-    button.active {
-      background: #38bdf8;
-      color: #0f172a;
-    }
-    button.recording {
-      background: #ef4444;
-      color: #fff;
-    }
-    button:active { transform: scale(0.96); }
-
-    .piano-wrap {
-      width: 100%;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      -webkit-overflow-scrolling: touch;
-      direction: ltr;
-    }
-    .piano {
-      position: relative;
-      display: flex;
-      width: max-content;
-      height: 190px;
-      margin: 0 auto;
-      user-select: none;
-      touch-action: manipulation;
-    }
-    .key-white {
-      position: relative;
-      width: 48px;
-      height: 190px;
-      background: linear-gradient(to bottom, #ffffff, #e2e8f0);
-      border: 1px solid #94a3b8;
-      border-radius: 0 0 8px 8px;
-      margin: 0 1px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 10px;
-      font-size: 0.72rem;
-      color: #334155;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .key-white.active {
-      background: linear-gradient(to bottom, #fde68a, #f59e0b);
-      color: #0f172a;
-      transform: translateY(2px);
-    }
-    .key-black {
-      position: absolute;
-      top: 0;
-      width: 30px;
-      height: 118px;
-      background: linear-gradient(to bottom, #1e293b, #020617);
-      border-radius: 0 0 6px 6px;
-      z-index: 3;
-      cursor: pointer;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    }
-    .key-black.active {
-      background: linear-gradient(to bottom, #38bdf8, #0284c7);
-      transform: translateY(2px);
-    }
-    .hint {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #94a3b8;
-    }
+    .key.black { background: #020617; color: #fde68a; height: 135px; }
+    .key.hit { background: #38bdf8; color: #0f172a; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>🎹 پیانۆی داوای لێبوردن</h1>
-    <p id="message">دەست لە کلیلەکان بدە یان دوگمەی «لێدانی خۆکار» دابگرە تا مۆسیقا و پەیامەکان دەست پێ بکەن.</p>
-
-    <div class="controls">
-      <button id="playDemoBtn">▶ لێدانی خۆکار (دەستپێک)</button>
-      <button id="stopDemoBtn" class="secondary">⏹ وەستان</button>
-      <button id="sustainBtn" class="secondary active">سەدا (Sustain): چالاک</button>
-      <button id="recordBtn" class="secondary">● تۆمارکردن</button>
-      <button id="playRecBtn" class="secondary">↺ لێدانەوەی تۆمار</button>
+    <div id="msg">لەسەر کلیلەکان دابگرە یان لێدانی خۆکار لێ بدە.</div>
+    <div class="btns">
+      <button id="demoBtn" type="button">▶ لێدانی خۆکار</button>
+      <button id="stopBtn" type="button" class="sec">⏹ وەستان</button>
+      <button id="recBtn" type="button" class="sec">● تۆمارکردن</button>
+      <button id="playRecBtn" type="button" class="sec">↺ لێدانەوە</button>
     </div>
-
-    <div class="piano-wrap">
-      <div class="piano" id="piano"></div>
+    <div class="wrap">
+      <div class="keys" id="keys"></div>
     </div>
-
-    <p class="hint">لە ئایفۆن: دوگمەی بێدەنگکردن (Silent Mode) لاببە و دەنگەکە بەرز بکەرەوە. دەتوانیت پیانۆکە بە لای چەپ و ڕاستدا بجوڵێنیت.</p>
   </div>
 
   <script>
     const NOTES = [
-      { note: 'C3', freq: 130.81, black: false },
-      { note: 'C#3', freq: 138.59, black: true },
-      { note: 'D3', freq: 146.83, black: false },
-      { note: 'D#3', freq: 155.56, black: true },
-      { note: 'E3', freq: 164.81, black: false },
-      { note: 'F3', freq: 174.61, black: false },
-      { note: 'F#3', freq: 185.00, black: true },
-      { note: 'G3', freq: 196.00, black: false },
-      { note: 'G#3', freq: 207.65, black: true },
-      { note: 'A3', freq: 220.00, black: false },
-      { note: 'A#3', freq: 233.08, black: true },
-      { note: 'B3', freq: 246.94, black: false },
-      { note: 'C4', freq: 261.63, black: false },
-      { note: 'C#4', freq: 277.18, black: true },
-      { note: 'D4', freq: 293.66, black: false },
-      { note: 'D#4', freq: 311.13, black: true },
-      { note: 'E4', freq: 329.63, black: false },
-      { note: 'F4', freq: 349.23, black: false },
-      { note: 'F#4', freq: 369.99, black: true },
-      { note: 'G4', freq: 392.00, black: false },
-      { note: 'G#4', freq: 415.30, black: true },
-      { note: 'A4', freq: 440.00, black: false },
-      { note: 'A#4', freq: 466.16, black: true },
-      { note: 'B4', freq: 493.88, black: false },
-      { note: 'C5', freq: 523.25, black: false }
+      ['C4',261.63,0],['C#4',277.18,1],['D4',293.66,0],['D#4',311.13,1],
+      ['E4',329.63,0],['F4',349.23,0],['F#4',369.99,1],['G4',392.00,0],
+      ['G#4',415.30,1],['A4',440.00,0],['A#4',466.16,1],['B4',493.88,0],['C5',523.25,0]
     ];
+    let ctx, timers = [], rec = false, t0 = 0, data = [], map = {};
+    const keysEl = document.getElementById('keys');
+    const msgEl = document.getElementById('msg');
 
-    const SONG_STEPS = [
-      { n: 'C4', d: 420, msg: 'بمبوورە بۆ ئەوەی هەستێکی ناخۆشم پێت دا...' },
-      { n: 'E4', d: 420 },
-      { n: 'G4', d: 650 },
-      { n: 'A4', d: 420, msg: 'هەرگیز مەبەستم نەبووە دڵت بشکێنم یان تووڕەت بکەم.' },
-      { n: 'G4', d: 420 },
-      { n: 'F4', d: 420 },
-      { n: 'E4', d: 650 },
-      { n: 'D4', d: 420, msg: 'تۆ لای من زۆر گرنگیت و دەمەوێت هەموو شتێک چاک ببێتەوە.' },
-      { n: 'F4', d: 420 },
-      { n: 'A4', d: 650 },
-      { n: 'G4', d: 420, msg: 'سوپاس کە کاتت دا و گوێت لەم مۆسیقایە گرت.' },
-      { n: 'F4', d: 420 },
-      { n: 'E4', d: 420 },
-      { n: 'D4', d: 650 },
-      { n: 'C4', d: 900, msg: 'ئەگەر ڕازیت، با دووبارە بە پێکەنینەوە دەست پێ بکەینەوە. 💛' },
-      { n: 'G3', d: 450 },
-      { n: 'C4', d: 450 },
-      { n: 'E4', d: 450 },
-      { n: 'G4', d: 1000 }
-    ];
-
-    let audioCtx = null;
-    let sustain = true;
-    let demoTimers = [];
-    let isRecording = false;
-    let recStart = 0;
-    let recorded = [];
-
-    const pianoEl = document.getElementById('piano');
-    const msgEl = document.getElementById('message');
-    const keyElements = {};
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+    function sound(name, user) {
+      const item = NOTES.find(n => n[0] === name);
+      if (!item) return;
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = item[1];
+      g.gain.setValueAtTime(0.25, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.92);
+      const el = map[name];
+      if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 220); }
+      if (user && rec) data.push([name, Date.now() - t0]);
     }
 
-    function playNote(noteName, fromUser = true) {
-      const info = NOTES.find(x => x.note === noteName);
-      if (!info) return;
-      ensureAudio();
+    NOTES.forEach(([name, , black]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key' + (black ? ' black' : '');
+      b.textContent = name;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); sound(name, true); });
+      keysEl.appendChild(b);
+      map[name] = b;
+    });
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    function stopAll() { timers.forEach(clearTimeout); timers = []; }
 
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(info.freq, now);
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(info.freq * 2, now);
-
-      const duration = sustain ? 1.8 : 0.65;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-
-      osc.connect(gain);
-      osc2.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(now);
-      osc2.start(now);
-      osc.stop(now + duration + 0.05);
-      osc2.stop(now + duration + 0.05);
-
-      const el = keyElements[noteName];
-      if (el) {
-        el.classList.add('active');
-        setTimeout(() => el.classList.remove('active'), 240);
-      }
-
-      if (from
+    document.getElementById('demoBtn').onclick = () => {
+      stopAll();
+      const seq = [['C4','بمبوورە...'],['E4','هەرگیز نەمویستووە دڵت بشکێنم.'],['G4','تۆ لای من گرنگیت.'],['C5','دەست پێ بکەینەوە؟ 💛']];
+      seq.forEach(([n, m], i) => timers.push(setTimeout(() => { msgEl.textContent = m; sound(n, false); }, i * 650)));
+    };
+    document.getElementById('stopBtn').onclick = stopAll;
+    document.getElementById('recBtn').onclick = function() {
+      rec = !rec;
+      if (rec) { data = []; t0 = Date.now(); this.textContent = '⏹ وەستاندنی تۆمار'; msgEl.textContent = 'تۆمار دەکرێت...'; }
+      else { this.textContent = '● تۆمارکردن'; msgEl.textContent = `تۆمار کرا (${data.length} نۆتە).`; }
+    };
+    document.getElementById('playRecBtn').onclick = () => {
+      stopAll();
+      if (!data.length) { msgEl.textContent = 'هیچ تۆمارێک نییە.'; return; }
+      data.forEach(([n, t]) => timers.push(setTimeout(() => sound(n, false), t)));
+    };
+  </script>
+</body>
+</html>
